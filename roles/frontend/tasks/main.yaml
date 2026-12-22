@@ -1,0 +1,44 @@
+    - name: Enabling required version 
+      ansible.builtin.command: dnf module enable nginx:1.24 -y
+
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Deleting existing code
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: absent
+
+    - name: create html directory
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: directory
+
+    - name: Deleting existing code
+      ansible.builtin.file:
+        path: /tmp/frontend.zip
+        state: absent
+
+    - name: Downloading the new code
+      ansible.builtin.get_url:
+        url: https://roboshop-artifacts.s3.amazonaws.com/frontend-v3.zip
+        dest: /tmp/frontend.zip
+
+    - name: Extracting the code
+      ansible.builtin.unarchieve:
+        src: frontend.zip
+        dest: /usr/share/nginx/html 
+        remote_src: true
+    
+    - name: remove default nginx
+      ansible.builtin.file:
+        state: absent
+        path: /etc/nginx/nginx.conf
+
+    - name: Copying the conf file
+      ansible.builtin.copy:
+        src: nginx.conf
+        dest: /etc/nginx/nginx.conf
+      notify: restart nginx
