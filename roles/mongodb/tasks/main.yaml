@@ -1,0 +1,18 @@
+- name: copy the repo file
+  ansible.builtin.copy:
+    src: mongo.repo
+    dest: /etc/yum.repos.d/mongo.repo
+- name: Install mongodb
+  ansible.builtin.package:
+    name: mongodb-org
+    state: present
+- name: Changing the conf value to allow allow
+  ansible.builtin.replace:
+    path: /etc/mongod.conf
+    regexp: '127.0.0.0'
+    replace: '0.0.0.0'
+- name: Enable and start the service
+  ansible.builtin.service:
+    name: mongod
+    state: started
+    enabled: yes
